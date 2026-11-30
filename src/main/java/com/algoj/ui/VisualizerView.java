@@ -30,7 +30,7 @@ public class VisualizerView extends VBox {
     private final Slider scrub = new Slider(0, 0, 0);
     private final VBox codeLines = new VBox(2);
     private final VBox lower = new VBox(16);
-    private final HBox inputs = new HBox(10);
+    private final FlowPane inputs = new FlowPane(10, 8);
     private final BorderPane body = new BorderPane();
     private final ComboBox<AlgorithmInfo> picker = new ComboBox<>();
     private final HBox badgeHolder = new HBox();
@@ -104,10 +104,7 @@ public class VisualizerView extends VBox {
     // ---------- tabs ----------
 
     private Node canvasPane() {
-        StackPane holder = new StackPane(canvas);
-        holder.setStyle("-fx-background-color:transparent;");
-        holder.widthProperty().addListener((o, a, w) -> { canvas.setWidth(w.doubleValue() - 4); });
-        canvas.setHeight(380);
+        Pane holder = canvasHolder(canvas, 380);
 
         scrub.setMinorTickCount(0);
         VBox timeline = card(row(10, stepLabel, grow(), percent), description, scrub);
@@ -207,7 +204,6 @@ public class VisualizerView extends VBox {
         ic.setStyle("-fx-font-size:10px;-fx-font-weight:900;-fx-text-fill:#4a443b;");
         inputs.getChildren().add(ic);
         inputs.setAlignment(Pos.CENTER_LEFT);
-        inputs.setSpacing(10);
         String id = info.id();
         if (info.isSortOrSearch()) {
             TextField arr = field(String.join(",", ints(info.defaultInput())), 280);
@@ -343,7 +339,6 @@ public class VisualizerView extends VBox {
             inputs.getChildren().add(b);
         }
         inputs.getChildren().add(button("Reset", "light-btn", () -> playback.load(session.reset())));
-        FlowPane.setMargin(inputs, Insets.EMPTY);
     }
 
     private static String[] op(String n, String style) {

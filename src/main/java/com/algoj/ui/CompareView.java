@@ -80,6 +80,8 @@ public class CompareView extends VBox {
         panels.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
         getChildren().addAll(top, panels);
         playback.indexProperty().addListener((o, x, y) -> draw());
+        canvasA.widthProperty().addListener(o -> draw());
+        canvasB.widthProperty().addListener(o -> draw());
         load();
     }
 
@@ -97,9 +99,8 @@ public class CompareView extends VBox {
         line.setStyle("-fx-background-color:#F0E6D2;");
         line.setMinHeight(1);
         line.setMaxHeight(1);
-        StackPane inset = new StackPane(c);
+        Pane inset = canvasHolder(c, 290);
         inset.setStyle("-fx-background-color:#F7EFE1;-fx-background-radius:20;-fx-border-color:#E8DCC4;-fx-border-radius:20;");
-        inset.widthProperty().addListener((o, x, w) -> { c.setWidth(w.doubleValue()); });
         HBox stats = row(10, box("Comparisons", s[0]), box("Swaps", s[1]), box("Step", s[2]));
         stats.getChildren().forEach(n -> HBox.setHgrow(n, Priority.ALWAYS));
         VBox v = new VBox(14, head, line, inset, stats);

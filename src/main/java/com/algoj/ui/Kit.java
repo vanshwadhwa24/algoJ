@@ -3,7 +3,9 @@ package com.algoj.ui;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.canvas.Canvas;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
@@ -52,5 +54,21 @@ public final class Kit {
         Label l = label(difficulty.toUpperCase(), "badge");
         l.setStyle(badgeColor(difficulty));
         return l;
+    }
+
+    /**
+     * Holder whose canvas follows the holder's width. A Canvas reports its own size as the holder's minimum, so
+     * sizing the canvas from the holder inside a StackPane makes the page grow (or refuse to shrink); here the
+     * holder ignores the canvas size and only passes its width on.
+     */
+    public static Pane canvasHolder(Canvas canvas, double height) {
+        Pane holder = new Pane(canvas) {
+            @Override protected void layoutChildren() { canvas.setWidth(Math.max(0, getWidth())); }
+        };
+        holder.setMinSize(0, height);
+        holder.setPrefSize(0, height);
+        holder.setMaxHeight(height);
+        canvas.setHeight(height);
+        return holder;
     }
 }
