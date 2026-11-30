@@ -77,7 +77,12 @@ public final class ArrayRenderers {
         public void draw(GraphicsContext g, double w, double h, Object state) {
             if (!(state instanceof ArrayDSState s)) return;
             int n = s.getCells().size();
-            double cw = 56, gap = 12, total = n * cw + (n - 1) * gap, x0 = (w - total) / 2, y = h / 2 - 32;
+            double cw = 56, gap = 12, total = n * cw + (n - 1) * gap, k = Math.min(1, (w - 30) / Math.max(total, 1));
+            g.save();                                     // shrink long arrays to fit the canvas
+            g.scale(k, k);
+            w /= k;
+            h /= k;
+            double x0 = (w - total) / 2, y = h / 2 - 32;
             for (int i = 0; i < n; i++) {
                 ArrayCell c = s.getCells().get(i);
                 Color fill = "active".equals(c.getState()) || "inserted".equals(c.getState()) ? Draw.SAGE
@@ -87,6 +92,7 @@ public final class ArrayRenderers {
                 Draw.text(g, String.valueOf(c.getValue()), x + cw / 2, y + 22, Draw.mono(14), Draw.INK);
                 Draw.text(g, "[" + c.getIndex() + "]", x + cw / 2, y + 48, Draw.sans(10, FontWeight.BOLD), Draw.MUTED);
             }
+            g.restore();
         }
     }
 
@@ -123,7 +129,7 @@ public final class ArrayRenderers {
                 g.strokeOval(x - 18, y - 18, 36, 36);
                 Draw.text(g, String.valueOf(s.getArray().get(i).getValue()), x, y, Draw.mono(12), Draw.INK);
             }
-            double cw = 44, gap = 6, x0 = (w - n * (cw + gap)) / 2, y = h - 60;
+            double cw = 44, gap = Math.min(6, (w - 24) / Math.max(n, 1) - cw), x0 = (w - n * (cw + gap)) / 2, y = h - 60;
             Draw.textLeft(g, "array view", 12, y - 16, Draw.sans(11, FontWeight.BOLD), Draw.MUTED);
             for (int i = 0; i < n; i++) {
                 Color fill = s.getComparingIndices().contains(i) ? Draw.MUSTARD : s.getActiveIndices().contains(i) ? Draw.SAGE : Draw.CREAM;
