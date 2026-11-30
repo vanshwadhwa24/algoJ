@@ -214,19 +214,20 @@ public class VisualizerView extends VBox {
                 input = () -> AlgorithmInput.ofArray(parseInts(arr.getText()), parseInt(target.getText()));
                 run();
             };
-            arr.setOnAction(e -> go.run());
-            target.setOnAction(e -> go.run());
+            Runnable goPlay = () -> { go.run(); playback.play(); };
+            arr.setOnAction(e -> goPlay.run());
+            target.setOnAction(e -> goPlay.run());
             Button random = button("Randomize", "light-btn", () -> {
                 Random r = new Random();
                 List<String> vals = new ArrayList<>();
                 for (int i = 0; i < 7; i++) vals.add(String.valueOf(5 + r.nextInt(90)));
                 if (id.equals("binary-search")) { vals.sort(Comparator.comparingInt(Integer::parseInt)); }
                 arr.setText(String.join(",", vals));
-                go.run();
+                goPlay.run();
             });
             inputs.getChildren().addAll(label("Array", "muted"), arr);
             if (info.category().equals("searching")) { inputs.getChildren().add(target); target.setText(id.equals("binary-search") ? "23" : "78"); }
-            inputs.getChildren().addAll(random, button("Run", "pill-btn", go::run));
+            inputs.getChildren().addAll(random, button("Run", "pill-btn", goPlay::run));
             saveLoad(() -> inputText, s -> { String[] p = s.split(" \\| target="); arr.setText(p[0]); target.setText(p.length > 1 ? p[1] : ""); go.run(); });
             go.run();
         } else if (session.isStructure()) {
@@ -252,9 +253,9 @@ public class VisualizerView extends VBox {
                 case "lcs" -> {
                     TextField a = field("STONE", 160), b = field("LONGEST", 160);
                     Runnable go = () -> { inputText = a.getText() + " | " + b.getText(); input = () -> new AlgorithmInput(null, null, null, null, null, a.getText().toUpperCase(), b.getText().toUpperCase(), null); run(); };
-                    a.setOnAction(e -> go.run());
-                    b.setOnAction(e -> go.run());
-                    inputs.getChildren().addAll(label("String A", "muted"), a, label("String B", "muted"), b, button("Run", "pill-btn", go::run));
+                    a.setOnAction(e -> { go.run(); playback.play(); });
+                    b.setOnAction(e -> { go.run(); playback.play(); });
+                    inputs.getChildren().addAll(label("String A", "muted"), a, label("String B", "muted"), b, button("Run", "pill-btn", () -> { go.run(); playback.play(); }));
                     saveLoad(() -> inputText, s -> { String[] p = s.split(" \\| "); if (p.length == 2) { a.setText(p[0]); b.setText(p[1]); go.run(); } });
                 }
                 default -> {
@@ -270,8 +271,9 @@ public class VisualizerView extends VBox {
                     }
                 }
             }
+            if (!"lcs".equals(id))
+                inputs.getChildren().add(button("Run", "pill-btn", () -> { run(); playback.play(); }));
         }
-        
     }
 
     private void fibStyle(String active) {
