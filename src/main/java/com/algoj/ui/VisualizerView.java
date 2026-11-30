@@ -334,11 +334,12 @@ public class VisualizerView extends VBox {
                 svc.runs().record(info.id(), inputText, steps.size());
                 playback.load(steps);
                 playback.goTo(0);
+                refresh();            // a one-step trace leaves the index at 0, so no change event fires
                 playback.play();
             });
             inputs.getChildren().add(b);
         }
-        inputs.getChildren().add(button("Reset", "light-btn", () -> playback.load(session.reset())));
+        inputs.getChildren().add(button("Reset", "light-btn", () -> { playback.load(session.reset()); refresh(); }));
     }
 
     private static String[] op(String n, String style) {
