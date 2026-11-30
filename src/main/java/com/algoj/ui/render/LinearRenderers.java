@@ -14,7 +14,14 @@ public final class LinearRenderers {
         public void draw(GraphicsContext g, double w, double h, Object state) {
             if (!(state instanceof LinkedListDSState s)) return;
             int n = s.getNodes().size();
-            double nw = 72, gap = 40, total = n * nw + Math.max(0, n - 1) * gap, x0 = Math.max(20, (w - total) / 2), y = h / 2 - 24;
+            double nw = 72, gap = 40, total = n * nw + Math.max(0, n - 1) * gap + 60;
+            double k = Math.min(1, (w - 30) / total);          // shrink long lists to fit the canvas
+            g.save();
+            g.scale(k, k);
+            w /= k;
+            h /= k;
+            total -= 60;
+            double x0 = Math.max(20, (w - total) / 2), y = h / 2 - 24;
             Draw.textLeft(g, "HEAD", x0, y - 18, Draw.sans(10, FontWeight.BOLD), Draw.MUTED);
             for (int i = 0; i < n; i++) {
                 ListNode node = s.getNodes().get(i);
@@ -36,6 +43,7 @@ public final class LinearRenderers {
                 }
             }
             if (n == 0) Draw.text(g, "Empty list (head = NULL)", w / 2, h / 2, Draw.sans(13, FontWeight.BOLD), Draw.MUTED);
+            g.restore();
         }
     }
 
@@ -88,7 +96,13 @@ public final class LinearRenderers {
         public void draw(GraphicsContext g, double w, double h, Object state) {
             if (!(state instanceof HashTableDSState s)) return;
             int n = s.getBuckets().size();
-            double rowH = Math.min(44, (h - 40) / Math.max(n, 1)), x0 = Math.max(20, w / 2 - 260);
+            int longest = s.getBuckets().stream().mapToInt(b -> b.getEntries().size()).max().orElse(0);
+            double need = 110 + longest * 148, k = Math.min(1, w / need);   // shrink long chains to fit
+            g.save();
+            g.scale(k, k);
+            w /= k;
+            h /= k;
+            double rowH = Math.min(44, (h - 40) / Math.max(n, 1)), x0 = Math.max(20, Math.min(w / 2 - 260, w - need + 20));
             Draw.textLeft(g, s.getCollisionStrategy().equals("probing") ? "Linear probing" : "Separate chaining", 12, 14, Draw.sans(11, FontWeight.BOLD), Draw.MUTED);
             for (int i = 0; i < n; i++) {
                 HashBucket b = s.getBuckets().get(i);
@@ -106,6 +120,7 @@ public final class LinearRenderers {
                     ex += 148;
                 }
             }
+            g.restore();
         }
     }
 }
